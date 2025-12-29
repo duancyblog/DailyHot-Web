@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔥 UAPI热榜查询工具</title>
+    <meta name="description" content="支持60+平台的实时热榜查询工具，基于UAPI数据源，部署简单，界面美观">
+    <meta name="keywords" content="热榜,热搜,实时热榜,UAPI,微博热搜,百度热搜,知乎热榜">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            padding: 30px;
+        }
+        
+        .control-panel {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .control-row {
+            display: flex;
+            gap: 20px;
+            align-items: end;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .control-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .control-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        select, input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+        
+        select:focus, input:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            padding: 12px 25px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-size: 16px;
+            min-width: 120px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(45deg, #6c757d, #495057);
+        }
+        
+        .btn-secondary:hover {
+            box-shadow: 0 5px 15px rgba(108, 117, 125, 0.4);
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .results {
+            margin-top: 30px;
+        }
+        
+        .platform-header {
+            background: linear-gradient(45deg, #2ecc71, #27ae60);
+            color: white;
+            padding: 20px;
+            border-radius: 10px 10px 0 0;
+            font-size: 1.3em;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .platform-header small {
+            opacity: 0.8;
+            font-weight: normal;
+            font-size: 0.8em;
+        }
+        
+        .hotboard-list {
+            background: white;
+            border: 1px solid #ddd;
+            border-top: none;
+            border-radius: 0 0 10px 10px;
+            overflow: hidden;
+        }
+        
+        .hotboard-item {
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+            transition: background 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .hotboard-item:hover {
+            background: #f8f9fa;
+        }
+        
+        .hotboard-item:last-child {
+            border-bottom: none;
+        }
+        
+        .item-rank {
+            background: #667eea;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+            font-size: 14px;
+        }
+        
+        .item-content {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .item-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+            word-break: break-all;
+            line-height: 1.4;
+        }
+        
+        .item-meta {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 14px;
+            color: #666;
+            flex-wrap: wrap;
+        }
+        
+        .item-hot {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .item-link {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 12px;
+            padding: 2px 6px;
+            border: 1px solid #667eea;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+        
+        .item-link:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .item-time {
+            color: #999;
+            font-size: 12px;
+        }
+        
+        .error {
+            background: #ffe6e6;
+            color: #d63031;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #d63031;
+            margin: 20px 0;
+        }
+        
+        .platform-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .platform-tab {
+            padding: 8px 16px;
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+        
+        .platform-tab.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        
+        .platform-tab:hover {
+            background: #e9ecef;
+        }
+        
+        .platform-tab.active:hover {
+            background: #5a6fd8;
+        }
+        
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            border-top: 1px solid #e9ecef;
+        }
+        
+        .footer a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        
+        .footer a:hover {
+            text-decoration: underline;
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .control-row {
+                flex-direction: column;
+            }
+            
+            .control-group {
+                width: 100%;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+            
+            .main-content {
+                padding: 20px;
+            }
+            
+            .platform-tabs {
+                justify-content: center;
+            }
+            
+            .hotboard-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .platform-header {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔥 UAPI热榜查询工具</h1>
+            <p>支持60+平台实时热榜查询 | 基于UAPI数据源 | 纯静态网站</p>
+        </div>
+        
+        <div class="main-content">
+            <div class="control-panel">
+                <div class="control-row">
+                    <div class="control-group">
+                        <label for="platform">选择平台</label>
+                        <select id="platform">
+                            <option value="">请选择平台</option>
+                            <optgroup label="🎬 视频/社区">
+                                <option value="bilibili">bilibili - 哔哩哔哩弹幕网</option>
+                                <option value="weibo">weibo - 新浪微博热搜</option>
+                                <option value="zhihu">zhihu - 知乎热榜</option>
+                                <option value="douyin">douyin - 抖音热榜</option>
+                                <option value="kuaishou">kuaishou - 快手热榜</option>
+                                <option value="hupu">hupu - 虎扑热帖</option>
+                                <option value="v2ex">v2ex - V2EX技术社区</option>
+                            </optgroup>
+                            <optgroup label="📰 新闻/资讯">
+                                <option value="baidu">baidu - 百度热搜</option>
+                                <option value="toutiao">toutiao - 今日头条热榜</option>
+                                <option value="qq-news">qq-news - 腾讯新闻热榜</option>
+                                <option value="sina">sina - 新浪热搜</option>
+                                <option value="netease-news">netease-news - 网易新闻热榜</option>
+                            </optgroup>
+                            <optgroup label="💻 技术/IT">
+                                <option value="ithome">ithome - IT之家热榜</option>
+                                <option value="juejin">juejin - 掘金社区热榜</option>
+                                <option value="csdn">csdn - CSDN博客热榜</option>
+                                <option value="36kr">36kr - 36氪热榜</option>
+                                <option value="sspai">sspai - 少数派热榜</option>
+                            </optgroup>
+                            <optgroup label="🎮 游戏">
+                                <option value="lol">lol - 英雄联盟热帖</option>
+                                <option value="genshin">genshin - 原神热榜</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="limit">显示条数</label>
+                        <input type="number" id="limit" value="20" min="1" max="50">
+                    </div>
+                    
+                    <div class="control-group" style="flex: 0 0 auto;">
+                        <label>&nbsp;</label>
+                        <button class="btn" onclick="queryHotboard()" id="queryBtn">
+                            🔍 查询热榜
+                        </button>
+                    </div>
+                    
+                    <div class="control-group" style="flex: 0 0 auto;">
+                        <label>&nbsp;</label>
+                        <button class="btn btn-secondary" onclick="refreshData()" id="refreshBtn">
+                            🔄 刷新
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="platform-tabs">
+                    <div class="platform-tab active" data-platform="weibo">微博</div>
+                    <div class="platform-tab" data-platform="baidu">百度</div>
+                    <div class="platform-tab" data-platform="zhihu">知乎</div>
+                    <div class="platform-tab" data-platform="ithome">IT之家</div>
+                    <div class="platform-tab" data-platform="bilibili">B站</div>
+                    <div class="platform-tab" data-platform="36kr">36氪</div>
+                    <div class="platform-tab" data-platform="juejin">掘金</div>
+                </div>
+            </div>
+            
+            <div id="loading" class="loading" style="display: none;">
+                <div class="spinner"></div>
+                <p>正在获取热榜数据...</p>
+            </div>
+            
+            <div id="results" class="results"></div>
+        </div>
+        
+        <div class="footer">
+            <p>数据来源: <a href="https://uapis.cn/" target="_blank" rel="noopener">UAPI</a> | 
+            部署到 <a href="https://edgeone.pages.dev/" target="_blank" rel="noopener">EdgeOne Pages</a></p>
+            <p>Made with ❤️ by Allen</p>
+        </div>
+    </div>
+    
+    <script src="app.js"></script>
+</body>
+</html>

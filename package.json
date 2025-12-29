@@ -1,0 +1,34 @@
+{
+  "name": "hotboard-query",
+  "version": "1.0.0",
+  "description": "UAPI热榜查询工具 - 静态前端项目",
+  "main": "index.html",
+  "scripts": {
+    "start": "serve . -l 3000",
+    "dev": "live-server --port=3000",
+    "build": "echo 'Static site - no build needed'",
+    "deploy": "echo 'Ready for deployment to EdgeOne Pages'"
+  },
+  "keywords": [
+    "hotboard",
+    "uapi",
+    "热搜",
+    "热榜",
+    "frontend",
+    "static-site"
+  ],
+  "author": "Allen",
+  "license": "MIT",
+  "devDependencies": {
+    "serve": "^14.0.0",
+    "live-server": "^1.2.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/你的用户名/hotboard-query.git"
+  },
+  "homepage": "https://hotboard-query.edgeone.pages.dev",
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}
